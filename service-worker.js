@@ -1,5 +1,5 @@
 /* NABD | نبض — service worker: app shell offline, map tiles cached opportunistically */
-var VERSION = 'nabd-v1.6.0';
+var VERSION = 'nabd-v1.7.0';
 var SHELL = VERSION + '-shell';
 var TILES = VERSION + '-tiles';
 
@@ -29,7 +29,8 @@ self.addEventListener('activate', function (e) {
   e.waitUntil(
     caches.keys().then(function (keys) {
       return Promise.all(keys.map(function (k) {
-        if (k !== SHELL && k !== TILES) return caches.delete(k);
+        /* the OSM snapshot lives in its own cache so it survives app updates */
+        if (k !== SHELL && k !== TILES && k !== 'nabd-data-v1') return caches.delete(k);
       }));
     }).then(function () { return self.clients.claim(); })
   );
