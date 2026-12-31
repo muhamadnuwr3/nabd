@@ -1,5 +1,5 @@
 /* NABD | نبض — service worker: app shell offline, map tiles cached opportunistically */
-var VERSION = 'nabd-v1.2.0';
+var VERSION = 'nabd-v1.3.0';
 var SHELL = VERSION + '-shell';
 var TILES = VERSION + '-tiles';
 
