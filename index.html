@@ -3139,6 +3139,23 @@ window.NABD_AREAS = [{"areaId": "EGY.001","nameAr": "القاهرة","nameEn": "
     });
   };
 
+  /* Quiet prefetch: once the app has settled, warm the same cache the screen reads from, so the
+     first visit to the services screen is instant. Never on a metered or slow connection, never
+     twice, and any failure is silent — the on-demand fetch still works exactly as before. */
+  function idle(fn) {
+    if (window.requestIdleCallback) requestIdleCallback(fn, { timeout: 4000 });
+    else setTimeout(fn, 1800);
+  }
+
+  O.prefetch = function () {
+    var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    if (c && (c.saveData || /^(slow-2g|2g|3g)$/.test(c.effectiveType || ''))) return;
+    if (snapDoc || snapReq) return;
+    loadSnapshot().catch(function () {});
+  };
+
+  idle(function () { try { O.prefetch(); } catch (e) {} });
+
   O.age = function () {
     if (!O.at) return null;
     return Date.now() - O.at;
