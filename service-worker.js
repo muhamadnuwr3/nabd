@@ -1,5 +1,5 @@
 /* NABD | نبض — service worker: app shell offline, map tiles cached opportunistically */
-var VERSION = 'nabd-v1.3.0';
+var VERSION = 'nabd-v1.6.0';
 var SHELL = VERSION + '-shell';
 var TILES = VERSION + '-tiles';
 
@@ -96,4 +96,39 @@ self.addEventListener('fetch', function (e) {
       return hit || net;
     })
   );
+});
+
+/* ---- push: a notification arrives whether or not the app is open ------------------------- */
+self.addEventListener('push', function (event) {
+  var payload = {};
+  try { payload = event.data ? event.data.json() : {}; } catch (e) {
+    payload = { notification: { title: 'نبض', body: event.data ? event.data.text() : '' } };
+  }
+  var n = payload.notification || payload;
+  var data = payload.data || {};
+  var title = n.title || data.title || 'نبض';
+  var body = n.body || data.body || '';
+  event.waitUntil(self.registration.showNotification(title, {
+    body: body,
+    icon: './icon-192.png',
+    badge: './icon-96.png',
+    dir: 'rtl',
+    lang: 'ar',
+    tag: data.tag || 'nabd',
+    data: { url: data.url || './' }
+  }));
+});
+
+self.addEventListener('notificationclick', function (event) {
+  event.notification.close();
+  var url = (event.notification.data && event.notification.data.url) || './';
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].url.indexOf(self.registration.scope) === 0) {
+        if (list[i].navigate) { try { list[i].navigate(url); } catch (e) {} }
+        return list[i].focus();
+      }
+    }
+    if (self.clients.openWindow) return self.clients.openWindow(url);
+  }));
 });
